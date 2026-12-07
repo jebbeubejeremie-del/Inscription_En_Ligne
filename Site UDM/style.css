@@ -1,0 +1,166 @@
+/* ==========================================================
+   style.css : la mise en forme de TOUTES les pages.
+   Chaque page l'appelle avec <link rel="stylesheet" href="style.css">
+   Si tu changes une couleur ici, elle change partout.
+   ========================================================== */
+
+/* 1. Les variables : on définit les couleurs une seule fois */
+:root {
+  --bleu-nuit: #0a3d62;
+  --bleu: #0b7bbd;
+  --ciel: #e3f4fa;
+  --jaune: #f5b301;
+  --texte: #1c2b36;
+  --blanc: #ffffff;
+}
+
+/* 2. Réglages de base */
+* { box-sizing: border-box; }   /* la largeur inclut le padding : plus simple à calculer */
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--texte);
+  background: var(--ciel);
+  line-height: 1.6;
+}
+
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+
+/* 3. L'en-tête (nom de l'université) */
+.entete {
+  background: var(--bleu-nuit);
+  color: var(--blanc);
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+.entete h1 { margin: 0; font-size: 1.8rem; }
+.entete p  { margin: .25rem 0 0; opacity: .85; }
+
+/* 4. Le menu de navigation */
+nav {
+  display: flex;
+  flex-wrap: wrap;             /* sur téléphone, les liens passent à la ligne */
+  justify-content: center;
+  background: var(--bleu);
+}
+nav a {
+  color: var(--blanc);
+  text-decoration: none;       /* enlève le soulignement */
+  padding: .9rem 1.1rem;
+  border-bottom: 4px solid transparent;
+}
+nav a:hover,
+nav a.active {                 /* la page où l'on se trouve reste soulignée en jaune */
+  border-bottom-color: var(--jaune);
+  background: rgba(255, 255, 255, .12);
+}
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--jaune);
+  outline-offset: 2px;
+}
+
+/* 5. Le contenu principal */
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+main h2 { color: var(--bleu-nuit); margin-top: 0; }
+
+/* 6. Les blocs d'information (grille qui s'adapte à l'écran) */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: top 8px;
+}
+.bloc {
+  background: var(--blanc);
+  border-left: 5px solid var(--bleu);
+  padding: 1rem 1.25rem;
+}
+.bloc h3 { margin: 0 0 .5rem; color: var(--bleu-nuit); }
+.bloc p  { margin: 0; }
+
+.prix { font-weight: bold; color: var(--bleu); }
+
+/* 7. Tableau des horaires */
+table { width: 100%; border-collapse: collapse; background: var(--blanc); margin-top: 1rem; }
+th, td { padding: .7rem 1rem; text-align: left; border-bottom: 1px solid #cfe3ec; }
+th { background: var(--bleu-nuit); color: var(--blanc); }
+
+/* 8. Page d'accueil : texte à gauche, formulaire à droite */
+.accueil {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 800px) {    /* sur petit écran : une seule colonne */
+  .accueil { grid-template-columns: 1fr; }
+}
+.Identité{
+  text-align: center;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 20px;
+  color: #1c2b36;
+   font-weight: bold;
+}
+.Formation{
+  text-align: center;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 20px;
+  color: #1c2b36;
+  font-weight: bold;
+}
+/* 9. Le formulaire d'inscription */
+.inscription {
+  background: var(--bleu);
+  color: var(--blanc);
+  padding: 1.5rem;
+  border-radius: 6px;
+  line-height: 1em;
+  box-shadow: 6px 6px 0 var(--bleu-nuit);
+}
+.inscription h2 { color: var(--blanc); text-align: center; }
+.inscription label { display: block; margin-top: 1rem; font-weight: 600; }
+.inscription input {
+  width: 100%;
+  padding: .65rem;
+  margin-top: .3rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+.boutons { display: flex; gap: .75rem; margin-top: 1.5rem; }
+.boutons button {
+  flex: 1;
+  padding: .7rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-principal { background: var(--jaune); color: var(--bleu-nuit); }
+.btn-secondaire { background: var(--blanc); color: var(--bleu-nuit); }
+.boutons button:hover { filter: brightness(.92); }
+
+.message { margin: 1rem 0 0; min-height: 1.5rem; font-weight: 600; }
+.message.erreur { color: #ffd9d9; }
+.message.succes { color: #d8ffd8; }
+
+/* 10. Foire aux questions (page Aide) */
+details { background: var(--blanc); margin-bottom: .6rem; padding: .8rem 1.1rem; border-left: 5px solid var(--jaune); }
+summary { cursor: pointer; font-weight: 600; color: var(--bleu-nuit); }
+details p { margin: .6rem 0 0; }
+
+/* 11. Bas de page */
+.pied {
+  background: var(--bleu-nuit);
+  color: var(--blanc);
+  text-align: center;
+  padding: 1rem;
+  font-size: .9rem;
+}

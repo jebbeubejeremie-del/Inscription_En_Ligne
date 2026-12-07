@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bibliothèque | Université de Moundou</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .barre-role {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--blanc);
+      border-left: 5px solid var(--bleu-nuit);
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 4px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .badge-pdf { background-color: #c0392b; color: #fff; }
+    .badge-physique { background-color: var(--bleu); color: #fff; }
+    .badge-actif { background-color: #1e7e34; color: #fff; }
+    .badge-expire { background-color: var(--jaune); color: var(--texte); }
+    .badge-indispo { background-color: #6c757d; color: #fff; }
+
+    .liste-docs {
+      list-style: none;
+      padding: 0;
+      margin-top: 1rem;
+    }
+    .doc-item {
+      border: 1px solid #cfe3ec;
+      border-radius: 5px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f9fcfe;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .doc-info strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--bleu-nuit);
+    }
+    .doc-info small {
+      color: #455a64;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary { background-color: var(--bleu-nuit); color: var(--blanc); }
+    .btn-primary:hover:not(:disabled) { background-color: var(--bleu); }
+    .btn-jaune { background-color: var(--jaune); color: var(--bleu-nuit); }
+    .btn-succes { background-color: #1e7e34; color: var(--blanc); }
+    .btn-danger { background-color: #b02a37; color: var(--blanc); }
+    .btn-secondaire { background-color: #546e7a; color: var(--blanc); }
+
+    /* Panneau d'ajout réservé à l'Administrateur */
+    .admin-panel {
+      display: none;
+      background: var(--blanc);
+      border-left: 5px solid var(--jaune);
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 4px;
+    }
+    .admin-panel.visible {
+      display: block;
+    }
+    .admin-panel h3 {
+      margin-top: 0;
+      color: var(--bleu-nuit);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .form-group label {
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      color: var(--bleu-nuit);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 8px 10px;
+      border: 1px solid #b8d4e3;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .notification-validation {
+      display: none;
+      background: #e6f7ec;
+      color: #155724;
+      border-left: 5px solid #1e7e34;
+      padding: 14px 16px;
+      border-radius: 4px;
+      margin-top: 1.2rem;
+    }
+
+    .emprunts-actifs {
+      background: var(--blanc);
+      border-left: 5px solid var(--bleu);
+      padding: 1.25rem;
+      border-radius: 4px;
+      margin-top: 1.75rem;
+    }
+    .emprunts-actifs h3 {
+      margin-top: 0;
+      color: var(--bleu-nuit);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 61, 98, 0.65);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal-content {
+      background: var(--blanc);
+      padding: 22px;
+      border-radius: 6px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .modal-large {
+      max-width: 860px;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-size: 1.6rem;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--bleu-nuit);
+    }
+    .alerte-erreur {
+      color: #842029;
+      background-color: #f8d7da;
+      border: 1px solid #f5c2c7;
+      padding: 10px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      display: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE : identique sur toutes les pages -->
+  <header class="entete">
+    <h1>Université de Moundou</h1>
+    <p>Inscription en ligne</p>
+  </header>
+
+  <!-- MENU : chaque lien pointe vers un fichier du même dossier -->
+  <nav>
+    <a href="accueil.html">Accueil</a>
+    <a href="decouverte.html">Découverte</a>
+    <a href="bibliotheque.html" class="active" aria-current="page">Bibliothèque</a>
+    <a href="laboratoire.html">Laboratoire</a>
+    <a href="salle-informatique.html">Salle informatique</a>
+    <a href="boutique.html">Boutique</a>
+    <a href="aide.html">Aide</a>
+  </nav>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main>
+    <h2>Bibliothèque Universitaire</h2>
+    <p>Consultez les ouvrages, mémoires et thèses archivés. La disponibilité et les critères d'accès sont vérifiés automatiquement avant toute validation.</p>
+
+    <!-- BARRE DE STATUT : ÉTUDIANT / ADMINISTRATEUR -->
+    <div class="barre-role">
+      <div id="statut-utilisateur">
+        Espace actuel : <strong>Étudiant (Consultation &amp; Emprunt)</strong>
+      </div>
+      <div>
+        <button id="btn-ouvrir-admin" type="button" class="btn btn-jaune" onclick="ouvrirConnexionAdmin()">Connexion Admin</button>
+        <button id="btn-deconnexion-admin" type="button" class="btn btn-danger" style="display:none;" onclick="deconnexionAdmin()">Déconnexion Admin</button>
+      </div>
+    </div>
+
+    <!-- ESPACE ADMINISTRATEUR : VISIBLE UNIQUEMENT POUR L'ADMIN -->
+    <section id="admin-panel" class="admin-panel" aria-label="Espace Administrateur">
+      <h3>Ajouter un ouvrage ou un mémoire (Réservé à l'Administrateur)</h3>
+      <form id="form-ajout-doc" class="form-grid" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="doc-categorie">Catégorie :</label>
+          <select id="doc-categorie" name="categorie" required>
+            <option value="ouvrage">Ouvrage (Manuel, Cours, Dictionnaire)</option>
+            <option value="memoire">Mémoire / Thèse d'archive</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="doc-titre">Titre du document :</label>
+          <input type="text" id="doc-titre" name="titre" placeholder="Ex : Algorithmique avancée" required>
+        </div>
+
+        <div class="form-group">
+          <label for="doc-auteur">Auteur / Étudiant :</label>
+          <input type="text" id="doc-auteur" name="auteur" placeholder="Ex : Dr. Mahamat / Jean Mbainaissem" required>
+        </div>
+
+        <div class="form-group">
+          <label for="doc-format">Format disponible :</label>
+          <select id="doc-format" name="format_doc" onchange="toggleChampExemplaires()" required>
+            <option value="PDF">Version Numérique (PDF)</option>
+            <option value="physique">Exemplaire Physique</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="groupe-exemplaires" style="display:none;">
+          <label for="doc-exemplaires">Nombre d'exemplaires physiques :</label>
+          <input type="number" id="doc-exemplaires" name="exemplaires_total" min="1" value="2">
+        </div>
+
+        <div class="form-group">
+          <label for="doc-duree">Durée allouée (en jours) :</label>
+          <input type="number" id="doc-duree" name="duree_jours" min="1" max="365" value="7" required>
+        </div>
+
+        <div class="form-group" id="groupe-fichier">
+          <label for="doc-fichier">Fichier PDF (max 20 Mo) :</label>
+          <input type="file" id="doc-fichier" name="fichier_pdf" accept="application/pdf">
+        </div>
+
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary">Ajouter au catalogue</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- NOTIFICATION AUTOMATIQUE APRÈS VALIDATION -->
+    <div id="notification-validation" class="notification-validation" role="status" aria-live="polite"></div>
+
+    <!-- GRILLE PRINCIPALE -->
+    <div class="grille">
+      <!-- SECTION OUVRAGES -->
+      <article class="bloc">
+        <h3>Ouvrages</h3>
+        <p>Manuels de cours, romans, dictionnaires et ouvrages de référence.</p>
+        <ul id="liste-ouvrages" class="liste-docs"></ul>
+      </article>
+
+      <!-- SECTION MÉMOIRES ET THÈSES -->
+      <article class="bloc">
+        <h3>Mémoires et thèses</h3>
+        <p>Travaux de fin de cycle déposés dans les archives de l'université.</p>
+        <ul id="liste-memoires" class="liste-docs"></ul>
+      </article>
+
+      <!-- RÈGLES ET CRITÈRES D'EMPRUNT -->
+      <article class="bloc">
+        <h3>Règles et critères d'emprunt</h3>
+        <p>
+          <strong>1. Critères :</strong> Matricule valide (<code>UM-...</code>), inscription à jour et aucun exemplaire physique en retard.<br>
+          <strong>2. Disponibilité :</strong> Vérification automatique avant validation (PDF actif ou exemplaire physique disponible).<br>
+          <strong>3. Durée &amp; Expiration :</strong> La durée allouée vous est signalée dès la validation. Passé ce délai, l'accès PDF est bloqué et le livre physique doit être restitué ; une nouvelle requête est requise pour réobtenir l'accès.
+        </p>
+      </article>
+    </div>
+
+    <!-- SUIVI DES EMPRUNTS ET ACCÈS PDF -->
+    <section class="emprunts-actifs">
+      <h3>Demandes et emprunts enregistrés</h3>
+      <p><small>Suivez la durée restante de vos emprunts validés ou restituez un livre physique après consultation.</small></p>
+      <div id="liste-mes-emprunts">
+        <p><em>Aucun emprunt ou demande en cours.</em></p>
+      </div>
+    </section>
+
+    <!-- HORAIRES D'OUVERTURE -->
+    <h2 style="margin-top:2rem">Horaires d'ouverture</h2>
+    <table>
+      <tr><th>Jour</th><th>Horaires</th></tr>
+      <tr><td>Lundi au vendredi</td><td>08h00 - 17h00</td></tr>
+      <tr><td>Samedi</td><td>08h00 - 12h00</td></tr>
+      <tr><td>Dimanche</td><td>Fermé</td></tr>
+    </table>
+  </main>
+
+  <!-- MODALE 1 : CONNEXION ADMINISTRATEUR -->
+  <div id="modal-admin" class="modal-overlay">
+    <div class="modal-content">
+      <button type="button" class="close-btn" aria-label="Fermer" onclick="fermerModal('modal-admin')">&times;</button>
+      <h3>Connexion Administrateur</h3>
+      <p>Seul l'administrateur peut ajouter de nouveaux livres ou mémoires au catalogue.</p>
+      <div id="erreur-admin" class="alerte-erreur"></div>
+      <form id="form-connexion-admin">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="admin-identifiant">Email ou matricule admin :</label>
+          <input type="text" id="admin-identifiant" name="identifiant" placeholder="Ex : admin.biblio@umoundou.td ou ADMIN-UM-001" required>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="admin-mdp">Mot de passe administrateur :</label>
+          <input type="password" id="admin-mdp" name="mot_de_passe" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Valider la connexion</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE 2 : CRITÈRES & REQUÊTE D'EMPRUNT / ACCÈS PDF -->
+  <div id="modal-criteres" class="modal-overlay">
+    <div class="modal-content">
+      <button type="button" class="close-btn" aria-label="Fermer" onclick="fermerModal('modal-criteres')">&times;</button>
+      <h3>Requête d'accès / d'emprunt</h3>
+      <p id="modal-doc-titre" style="font-weight:700; color:var(--bleu-nuit);"></p>
+      <div id="erreur-criteres" class="alerte-erreur"></div>
+
+      <form id="form-demande-emprunt">
+        <input type="hidden" id="demande-doc-id" name="document_id">
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="etudiant-nom">Nom et prénom de l'étudiant :</label>
+          <input type="text" id="etudiant-nom" name="nom_etudiant" required placeholder="Ex : Ngaressem Clarisse">
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="etudiant-matricule">Numéro matricule (format UM-2026-XXXX) :</label>
+          <input type="text" id="etudiant-matricule" name="matricule_etudiant" required placeholder="Ex : UM-2026-0412">
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="etudiant-motif">Motif de consultation / recherche :</label>
+          <textarea id="etudiant-motif" name="motif" rows="2" required placeholder="Ex : Préparation du mémoire de fin de cycle..."></textarea>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label>
+            <input type="checkbox" id="critere-inscription" required>
+            Je certifie être inscrit(e) à l'Université de Moundou et n'avoir aucun ouvrage en retard.
+          </label>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label>
+            <input type="checkbox" id="critere-engagement" required>
+            J'accepte la durée qui me sera signalée et allouée lors de la validation.
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-succes">Soumettre la requête</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE 3 : LECTEUR PDF SÉCURISÉ PAR DURÉE -->
+  <div id="modal-lecteur" class="modal-overlay">
+    <div class="modal-content modal-large">
+      <button type="button" class="close-btn" aria-label="Fermer" onclick="fermerModal('modal-lecteur')">&times;</button>
+      <h3 id="lecteur-titre">Consultation du document PDF</h3>
+      <p id="lecteur-temps-restant" style="color:#b02a37; font-weight:700;"></p>
+      <iframe id="iframe-pdf" src="" width="100%" height="500px" style="border:1px solid #cfe3ec;"></iframe>
+    </div>
+  </div>
+
+  <!-- PIED DE PAGE -->
+  <footer class="pied">
+    <p>&copy; 2026 Université de Moundou. Projet académique.</p>
+  </footer>
+
+  <script>
+    const API_URL = "api_bibliotheque.php";
+
+    let estAdmin = false;
+    let nomAdmin = null;
+    let documentsCache = [];
+    let empruntsCache = [];
+
+    function mettreAJourAffichageAdmin() {
+      const panel = document.getElementById("admin-panel");
+      const statut = document.getElementById("statut-utilisateur");
+      const btnOuvrir = document.getElementById("btn-ouvrir-admin");
+      const btnDeconn = document.getElementById("btn-deconnexion-admin");
+
+      if (estAdmin) {
+        panel.classList.add("visible");
+        statut.innerHTML = `Espace actuel : <strong style="color:var(--bleu-nuit);">Administrateur (${nomAdmin || "Admin"})</strong>`;
+        btnOuvrir.style.display = "none";
+        btnDeconn.style.display = "inline-block";
+      } else {
+        panel.classList.remove("visible");
+        statut.innerHTML = "Espace actuel : <strong>Étudiant (Consultation &amp; Emprunt)</strong>";
+        btnOuvrir.style.display = "inline-block";
+        btnDeconn.style.display = "none";
+      }
+    }
+
+    function toggleChampExemplaires() {
+      const format = document.getElementById("doc-format").value;
+      const estPhysique = format === "physique";
+      document.getElementById("groupe-exemplaires").style.display = estPhysique ? "flex" : "none";
+      document.getElementById("groupe-fichier").style.display = estPhysique ? "none" : "flex";
+      document.getElementById("doc-fichier").required = !estPhysique;
+    }
+
+    async function chargerEtatSession() {
+      try {
+        const res = await fetch(`${API_URL}?action=statut`);
+        const data = await res.json();
+        if (data.succes) {
+          estAdmin = Boolean(data.est_admin);
+          nomAdmin = data.nom_admin || null;
+          mettreAJourAffichageAdmin();
+        }
+      } catch (e) {
+        // Ignoré si le serveur est arrêté : le message s'affichera au chargement des données
+      }
+    }
+
+    async function chargerDonneesBibliotheque() {
+      try {
+        const res = await fetch(`${API_URL}?action=lister`);
+        const data = await res.json();
+        if (!data.succes) {
+          alert(data.message || "Impossible de charger la bibliothèque.");
+          return;
+        }
+        documentsCache = data.documents || [];
+        empruntsCache = data.emprunts || [];
+        afficherCatalogue();
+        afficherEmprunts();
+      } catch (e) {
+        document.getElementById("liste-ouvrages").innerHTML =
+          "<li><em>Impossible de contacter le serveur PHP. Vérifiez XAMPP et l'import de database.sql.</em></li>";
+      }
+    }
+
+    function afficherCatalogue() {
+      const ulOuvrages = document.getElementById("liste-ouvrages");
+      const ulMemoires = document.getElementById("liste-memoires");
+      ulOuvrages.innerHTML = "";
+      ulMemoires.innerHTML = "";
+
+      documentsCache.forEach(doc => {
+        const estPhysique = doc.format_doc === "physique";
+        const disponible = Boolean(doc.disponible);
+
+        const badgeFormat = !estPhysique
+          ? '<span class="badge badge-pdf">PDF Numérique</span>'
+          : `<span class="badge badge-physique">Physique (${doc.exemplaires_dispo ?? 0}/${doc.exemplaires_total ?? 0} dispo)</span>`;
+
+        const badgeDispo = disponible
+          ? '<span class="badge badge-actif">Disponible</span>'
+          : '<span class="badge badge-indispo">Indisponible</span>';
+
+        const li = document.createElement("li");
+        li.className = "doc-item";
+        li.innerHTML = `
+          <div class="doc-info">
+            ${badgeFormat}${badgeDispo}
+            <strong>${doc.titre}</strong>
+            <small>Auteur : ${doc.auteur} | Durée : ${doc.duree_texte || (doc.duree_jours + " jour(s)")}</small>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" ${!disponible ? "disabled" : ""} onclick="ouvrirDemandeEmprunt(${doc.id})">
+              ${!disponible ? "Indisponible" : (estPhysique ? "Emprunter" : "Demander PDF")}
+            </button>
+          </div>
+        `;
+
+        if (doc.categorie === "ouvrage") {
+          ulOuvrages.appendChild(li);
+        } else {
+          ulMemoires.appendChild(li);
+        }
+      });
+
+      if (ulOuvrages.innerHTML === "") {
+        ulOuvrages.innerHTML = "<li><em>Aucun ouvrage enregistré pour le moment.</em></li>";
+      }
+      if (ulMemoires.innerHTML === "") {
+        ulMemoires.innerHTML = "<li><em>Aucun mémoire ou thèse enregistré pour le moment.</em></li>";
+      }
+    }
+
+    // Connexion Admin
+    function ouvrirConnexionAdmin() {
+      document.getElementById("erreur-admin").style.display = "none";
+      document.getElementById("form-connexion-admin").reset();
+      document.getElementById("modal-admin").style.display = "flex";
+    }
+
+    document.getElementById("form-connexion-admin").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const err = document.getElementById("erreur-admin");
+      err.style.display = "none";
+
+      try {
+        const res = await fetch(`${API_URL}?action=connexion_admin`, {
+          method: "POST",
+          body: new FormData(this)
+        });
+        const data = await res.json();
+        if (!data.succes) {
+          err.textContent = data.message;
+          err.style.display = "block";
+          return;
+        }
+        estAdmin = true;
+        nomAdmin = data.nom_admin || "Administrateur";
+        fermerModal("modal-admin");
+        mettreAJourAffichageAdmin();
+      } catch (error) {
+        err.textContent = "Erreur de communication avec le serveur.";
+        err.style.display = "block";
+      }
+    });
+
+    async function deconnexionAdmin() {
+      try {
+        await fetch(`${API_URL}?action=deconnexion_admin`, { method: "POST" });
+      } catch (e) {}
+      estAdmin = false;
+      nomAdmin = null;
+      mettreAJourAffichageAdmin();
+    }
+
+    // Ajout d'un ouvrage ou mémoire PDF (Admin uniquement côté serveur)
+    document.getElementById("form-ajout-doc").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      try {
+        const res = await fetch(`${API_URL}?action=ajouter_document`, {
+          method: "POST",
+          body: new FormData(this)
+        });
+        const data = await res.json();
+        if (!data.succes) {
+          alert(data.message || "Ajout refusé.");
+          return;
+        }
+        this.reset();
+        toggleChampExemplaires();
+        await chargerDonneesBibliotheque();
+        alert(data.message);
+      } catch (error) {
+        alert("Impossible d'envoyer le document au serveur.");
+      }
+    });
+
+    // Ouverture de la requête d'emprunt / accès PDF
+    function ouvrirDemandeEmprunt(docId) {
+      const doc = documentsCache.find(d => Number(d.id) === Number(docId));
+      if (!doc || !doc.disponible) {
+        alert(doc?.raison_dispo || "Document indisponible.");
+        return;
+      }
+      document.getElementById("demande-doc-id").value = doc.id;
+      document.getElementById("modal-doc-titre").textContent = `Document : ${doc.titre} (${doc.format_doc})`;
+      document.getElementById("erreur-criteres").style.display = "none";
+      document.getElementById("modal-criteres").style.display = "flex";
+    }
+
+    // Soumission de la requête et affichage de la durée allouée dès validation
+    document.getElementById("form-demande-emprunt").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const erreurDiv = document.getElementById("erreur-criteres");
+      erreurDiv.style.display = "none";
+
+      try {
+        const res = await fetch(`${API_URL}?action=demander_emprunt`, {
+          method: "POST",
+          body: new FormData(this)
+        });
+        const data = await res.json();
+
+        if (!data.succes) {
+          erreurDiv.textContent = data.message;
+          erreurDiv.style.display = "block";
+          return;
+        }
+
+        fermerModal("modal-criteres");
+        this.reset();
+        await chargerDonneesBibliotheque();
+
+        const notif = document.getElementById("notification-validation");
+        notif.style.display = "block";
+        notif.innerHTML = `
+          <strong>${data.message}</strong><br>
+          Document : <em>« ${data.titre} »</em> — Date limite : <b>${new Date(data.date_expiration.replace(" ", "T")).toLocaleString("fr-FR")}</b>.
+        `;
+      } catch (error) {
+        erreurDiv.textContent = "Erreur lors de la validation de la requête.";
+        erreurDiv.style.display = "block";
+      }
+    });
+
+    function afficherEmprunts() {
+      const container = document.getElementById("liste-mes-emprunts");
+      if (!empruntsCache || empruntsCache.length === 0) {
+        container.innerHTML = "<p><em>Aucun emprunt ou demande enregistré pour le moment.</em></p>";
+        return;
+      }
+
+      container.innerHTML = "";
+      const maintenant = Date.now();
+
+      empruntsCache.forEach(emp => {
+        const div = document.createElement("div");
+        div.className = "doc-item";
+
+        if (emp.statut === "restitue") {
+          div.innerHTML = `
+            <div class="doc-info">
+              <span class="badge badge-indispo">Restitué</span>
+              <strong>${emp.titre}</strong>
+              <small>Étudiant : ${emp.nom_etudiant} (${emp.matricule_etudiant}) — Exemplaire restitué.</small>
+            </div>
+          `;
+          container.appendChild(div);
+          return;
+        }
+
+        const dateExpMs = new Date(String(emp.date_expiration).replace(" ", "T")).getTime();
+        const tempsRestant = dateExpMs - maintenant;
+        const estExpire = emp.statut === "expire" || tempsRestant <= 0;
+
+        if (!estExpire) {
+          const jours = Math.max(0, Math.floor(tempsRestant / (1000 * 60 * 60 * 24)));
+          const heures = Math.max(0, Math.floor((tempsRestant / (1000 * 60 * 60)) % 24));
+          const minutes = Math.max(0, Math.floor((tempsRestant / 1000 / 60) % 60));
+          const secondes = Math.max(0, Math.floor((tempsRestant / 1000) % 60));
+
+          const bouton = emp.format_doc === "PDF"
+            ? `<button type="button" class="btn btn-succes" onclick="lirePdf(${emp.id})">Lire le PDF</button>`
+            : `<button type="button" class="btn btn-secondaire" onclick="restituerLivre(${emp.id})">Restituer le livre</button>`;
+
+          div.innerHTML = `
+            <div class="doc-info">
+              <span class="badge badge-actif">Actif — Durée : ${emp.duree_allouee_jours} jour(s)</span>
+              <strong>${emp.titre}</strong>
+              <small>Étudiant : ${emp.nom_etudiant} (${emp.matricule_etudiant}) | Restant : <b>${jours}j ${heures}h ${minutes}m ${secondes}s</b></small>
+            </div>
+            <div>${bouton}</div>
+          `;
+        } else {
+          const actionExpire = emp.format_doc === "PDF"
+            ? `<button type="button" class="btn btn-primary" onclick="ouvrirDemandeEmprunt(${emp.document_id})">Soumettre une nouvelle requête</button>`
+            : `<button type="button" class="btn btn-danger" onclick="restituerLivre(${emp.id})">Restituer le livre</button>`;
+
+          div.innerHTML = `
+            <div class="doc-info">
+              <span class="badge badge-expire">Délai expiré</span>
+              <strong>${emp.titre}</strong>
+              <small style="color:#842029;">
+                ${emp.format_doc === "PDF"
+                  ? "Durée écoulée : accès PDF bloqué. Soumettez une nouvelle requête pour réobtenir l'accès."
+                  : "Délai écoulé : ramenez l'exemplaire physique à la bibliothèque."}
+              </small>
+            </div>
+            <div>${actionExpire}</div>
+          `;
+        }
+
+        container.appendChild(div);
+      });
+    }
+
+    async function lirePdf(empruntId) {
+      try {
+        const res = await fetch(`${API_URL}?action=lire_pdf&emprunt_id=${encodeURIComponent(empruntId)}`);
+        const data = await res.json();
+
+        if (!data.succes) {
+          alert(data.message || "Accès PDF refusé.");
+          await chargerDonneesBibliotheque();
+          return;
+        }
+
+        document.getElementById("lecteur-titre").textContent = data.titre;
+        document.getElementById("lecteur-temps-restant").textContent =
+          "Accès valable jusqu'au : " + new Date(String(data.date_expiration).replace(" ", "T")).toLocaleString("fr-FR");
+        document.getElementById("iframe-pdf").src = data.fichier_pdf;
+        document.getElementById("modal-lecteur").style.display = "flex";
+      } catch (e) {
+        alert("Erreur lors de l'ouverture du PDF.");
+      }
+    }
+
+    async function restituerLivre(empruntId) {
+      const formData = new FormData();
+      formData.append("emprunt_id", empruntId);
+
+      try {
+        const res = await fetch(`${API_URL}?action=restituer`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        alert(data.message);
+        await chargerDonneesBibliotheque();
+      } catch (e) {
+        alert("Erreur lors de la restitution.");
+      }
+    }
+
+    function fermerModal(id) {
+      document.getElementById(id).style.display = "none";
+      if (id === "modal-lecteur") {
+        document.getElementById("iframe-pdf").src = "";
+      }
+    }
+
+    toggleChampExemplaires();
+    chargerEtatSession();
+    chargerDonneesBibliotheque();
+    setInterval(afficherEmprunts, 1000);
+    setInterval(chargerDonneesBibliotheque, 30000);
+  </script>
+
+</body>
+</html>

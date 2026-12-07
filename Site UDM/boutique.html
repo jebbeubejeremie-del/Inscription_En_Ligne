@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boutique | Université de Moundou</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE : identique sur toutes les pages -->
+  <header class="entete">
+    <h1>Université de Moundou</h1>
+    <p>Inscription en ligne</p>
+  </header>
+
+  <!-- MENU : chaque lien pointe vers un fichier du même dossier -->
+  <nav>
+    <a href="accueil.html">Accueil</a>
+    <a href="decouverte.html">Découverte</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="laboratoire.html">Laboratoire</a>
+    <a href="salle-informatique.html">Salle informatique</a>
+    <a href="boutique.html" class="active" aria-current="page">Boutique</a>
+    <a href="aide.html">Aide</a>
+  </nav>
+
+  <!-- CONTENU : c'est la seule partie qui change d'une page à l'autre -->
+  <main>
+    <h2>Boutique universitaire</h2>
+    <p>Fournitures et articles aux couleurs de l'université. Les prix ci-dessous sont des exemples.</p>
+
+    <div class="grille">
+      <article class="bloc">
+        <h3>Cahier universitaire</h3>
+        <p>96 pages, couverture rigide.</p>
+        <p class="prix">500 FCFA</p>
+      </article>
+      <article class="bloc">
+        <h3>Clé USB 16 Go</h3>
+        <p>Pour sauvegarder vos cours.</p>
+        <p class="prix">5 000 FCFA</p>
+      </article>
+      <article class="bloc">
+        <h3>T-shirt de l'université</h3>
+        <p>Coton, plusieurs tailles.</p>
+        <p class="prix">3 500 FCFA</p>
+      </article>
+      <article class="bloc">
+        <h3>Stylos (lot de 5)</h3>
+        <p>Encre bleue.</p>
+        <p class="prix">1 000 FCFA</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <p>&copy; 2026 Université de Moundou. Projet académique.</p>
+  </footer>
+
+</body>
+</html>

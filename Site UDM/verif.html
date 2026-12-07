@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexion Administrateur — Université de Moundou</title>
+  <style>
+    :root {
+      --bleu: #0f3d6e;
+      --bleu-fonce: #092747;
+      --or: #d49b1a;
+      --fond: #f4f7fb;
+      --carte: #ffffff;
+      --texte: #1e293b;
+      --bordure: #cbd5e1;
+      --succes-bg: #dcfce7;
+      --succes-txt: #166534;
+      --erreur-bg: #fee2e2;
+      --erreur-txt: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--fond);
+      color: var(--texte);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .carte {
+      width: 100%;
+      max-width: 460px;
+      background: var(--carte);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 61, 110, 0.12);
+      overflow: hidden;
+      border: 1px solid var(--bordure);
+    }
+
+    .entete {
+      background: linear-gradient(135deg, var(--bleu), var(--bleu-fonce));
+      color: #fff;
+      padding: 24px;
+      text-align: center;
+      border-bottom: 4px solid var(--or);
+    }
+
+    .entete h1 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .entete p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .onglets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+    }
+
+    .onglet {
+      padding: 12px;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--texte);
+      transition: background 0.2s;
+    }
+
+    .onglet.actif {
+      background: var(--carte);
+      color: var(--bleu);
+      border-bottom: 2px solid var(--bleu);
+    }
+
+    .corps {
+      padding: 24px;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .message.visible {
+      display: block;
+    }
+
+    .message.succes {
+      background: var(--succes-bg);
+      color: var(--succes-txt);
+      border: 1px solid #86efac;
+    }
+
+    .message.erreur {
+      background: var(--erreur-bg);
+      color: var(--erreur-txt);
+      border: 1px solid #fca5a5;
+    }
+
+    form {
+      display: none;
+    }
+
+    form.actif {
+      display: block;
+    }
+
+    .champ {
+      margin-bottom: 16px;
+    }
+
+    .champ label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .champ input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--bordure);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .champ input:focus {
+      outline: none;
+      border-color: var(--bleu);
+      box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.15);
+    }
+
+    .champ-mdp {
+      display: flex;
+      gap: 8px;
+    }
+
+    .champ-mdp input {
+      flex: 1;
+    }
+
+    .btn-oeil {
+      padding: 0 12px;
+      border: 1px solid var(--bordure);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--bleu);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-oeil:hover {
+      background: #e2e8f0;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--bleu);
+      color: #fff;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--bleu-fonce);
+    }
+
+    .btn-secondaire {
+      background: var(--or);
+      color: #111827;
+    }
+
+    .btn-secondaire:hover {
+      background: #b88412;
+    }
+
+    .pied {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .pied a {
+      color: var(--bleu);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .pied a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <header class="entete">
+      <h1>Bibliothèque Universitaire de Moundou</h1>
+      <p>Gestion de l'accès Administrateur</p>
+    </header>
+
+    <div class="onglets" role="tablist">
+      <button type="button" class="onglet actif" id="onglet-connexion" onclick="changerOnglet('connexion')">
+        Se connecter
+      </button>
+      <button type="button" class="onglet" id="onglet-creation" onclick="changerOnglet('creation')">
+        Créer / Maj Admin
+      </button>
+    </div>
+
+    <div class="corps">
+      <div id="zone-message" class="message" role="alert"></div>
+
+      <!-- Formulaire de connexion admin -->
+      <form id="form-connexion" class="actif" onsubmit="gererConnexion(event)">
+        <div class="champ">
+          <label for="login-identifiant">Email ou matricule administrateur</label>
+          <input
+            type="text"
+            id="login-identifiant"
+            name="identifiant"
+            value="jebbeubejeremie@gmail.com"
+            placeholder="Ex : ADMIN-UM-001 ou email"
+            required
+          />
+        </div>
+
+        <div class="champ">
+          <label for="login-mdp">Mot de passe (en clair : password)</label>
+          <div class="champ-mdp">
+            <input
+              type="password"
+              id="login-mdp"
+              name="mot_de_passe"
+              value="password"
+              placeholder="Saisissez votre mot de passe"
+              required
+            />
+            <button type="button" class="btn-oeil" onclick="basculerMotDePasse('login-mdp', this)">
+              Afficher
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Valider la connexion</button>
+      </form>
+
+      <!-- Formulaire de création / mise à jour du compte admin -->
+      <form id="form-creation" onsubmit="gererCreationAdmin(event)">
+        <div class="champ">
+          <label for="admin-nom">Nom complet</label>
+          <input
+            type="text"
+            id="admin-nom"
+            name="nom"
+            value="Jérémie Jebbeubé (Admin)"
+            required
+          />
+        </div>
+
+        <div class="champ">
+          <label for="admin-matricule">Matricule</label>
+          <input
+            type="text"
+            id="admin-matricule"
+            name="matricule"
+            value="ADMIN-UM-001"
+            required
+          />
+        </div>
+
+        <div class="champ">
+          <label for="admin-email">Adresse email</label>
+          <input
+            type="email"
+            id="admin-email"
+            name="email"
+            value="jebbeubejeremie@gmail.com"
+            required
+          />
+        </div>
+
+        <div class="champ">
+          <label for="admin-mdp">Nouveau mot de passe</label>
+          <div class="champ-mdp">
+            <input
+              type="password"
+              id="admin-mdp"
+              name="mot_de_passe"
+              placeholder="Ex : Admin@2026"
+              required
+            />
+            <button type="button" class="btn-oeil" onclick="basculerMotDePasse('admin-mdp', this)">
+              Afficher
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-secondaire">Enregistrer le compte admin</button>
+      </form>
+
+      <div class="pied">
+        <a href="bibliotheque.html">← Retour à la bibliothèque</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const URL_AUTH = "auth_connexion.php";
+
+    function basculerMotDePasse(idChamp, bouton) {
+      const champ = document.getElementById(idChamp);
+      const estCache = champ.type === "password";
+      champ.type = estCache ? "text" : "password";
+      bouton.textContent = estCache ? "Masquer" : "Afficher";
+    }
+
+    function changerOnglet(cible) {
+      const estConnexion = cible === "connexion";
+      document.getElementById("onglet-connexion").classList.toggle("actif", estConnexion);
+      document.getElementById("onglet-creation").classList.toggle("actif", !estConnexion);
+      document.getElementById("form-connexion").classList.toggle("actif", estConnexion);
+      document.getElementById("form-creation").classList.toggle("actif", !estConnexion);
+      masquerMessage();
+    }
+
+    function afficherMessage(type, texte) {
+      const zone = document.getElementById("zone-message");
+      zone.className = `message visible ${type}`;
+      zone.textContent = texte;
+    }
+
+    function masquerMessage() {
+      const zone = document.getElementById("zone-message");
+      zone.className = "message";
+      zone.textContent = "";
+    }
+
+    async function gererConnexion(event) {
+      event.preventDefault();
+      masquerMessage();
+
+      const identifiant = document.getElementById("login-identifiant").value.trim();
+      const mot_de_passe = document.getElementById("login-mdp").value;
+
+      try {
+        const reponse = await fetch(URL_AUTH, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "connexion",
+            identifiant,
+            mot_de_passe,
+            exiger_admin: true
+          })
+        });
+
+        const resultat = await reponse.json();
+        if (resultat.ok) {
+          afficherMessage("succes", `${resultat.message} Redirection vers la bibliothèque...`);
+          setTimeout(() => {
+            window.location.href = "bibliotheque.html";
+          }, 900);
+        } else {
+          afficherMessage("erreur", resultat.message || "Connexion refusée.");
+        }
+      } catch (err) {
+        afficherMessage("erreur", "Impossible de contacter le serveur PHP.");
+      }
+    }
+
+    async function gererCreationAdmin(event) {
+      event.preventDefault();
+      masquerMessage();
+
+      const nom = document.getElementById("admin-nom").value.trim();
+      const matricule = document.getElementById("admin-matricule").value.trim();
+      const email = document.getElementById("admin-email").value.trim();
+      const mot_de_passe = document.getElementById("admin-mdp").value;
+
+      try {
+        const reponse = await fetch(URL_AUTH, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "creer_compte",
+            nom,
+            matricule,
+            email,
+            mot_de_passe,
+            role: "admin"
+          })
+        });
+
+        const resultat = await reponse.json();
+        if (resultat.ok) {
+          afficherMessage(
+            "succes",
+            `${resultat.message} Tu peux maintenant te connecter avec ce mot de passe en clair.`
+          );
+          document.getElementById("login-identifiant").value = email;
+          document.getElementById("login-mdp").value = mot_de_passe;
+          changerOnglet("connexion");
+        } else {
+          afficherMessage("erreur", resultat.message || "Échec de l'enregistrement.");
+        }
+      } catch (err) {
+        afficherMessage("erreur", "Impossible de contacter le serveur PHP.");
+      }
+    }
+  </script>
+</body>
+</html>

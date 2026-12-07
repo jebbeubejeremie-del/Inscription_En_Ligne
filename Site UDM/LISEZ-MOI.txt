@@ -1,0 +1,13 @@
+INSTALLATION (Windows + XAMPP)
+
+1. Installer XAMPP (apachefriends.org), puis ouvrir "XAMPP Control Panel".
+2. Cliquer sur Start pour Apache ET pour MySQL (ils deviennent verts).
+3. Copier ce dossier ("moundou") dans C:\xampp\htdocs\
+   Résultat : C:\xampp\htdocs\moundou\accueil.html
+4. Ouvrir http://localhost/phpmyadmin
+   - Onglet "Importer" > choisir database.sql > Importer.
+5. Ouvrir http://localhost/moundou/accueil.html et tester l'inscription.
+6. Vérifier dans phpMyAdmin : base universite_moundou > table etudiants.
+
+IMPORTANT : ne pas ouvrir accueil.html en double-cliquant (adresse C:\...).
+PHP ne fonctionne que via http://localhost/...

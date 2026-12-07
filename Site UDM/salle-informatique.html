@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salle informatique | Université de Moundou</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE : identique sur toutes les pages -->
+  <header class="entete">
+    <h1>Université de Moundou</h1>
+    <p>Inscription en ligne</p>
+  </header>
+
+  <!-- MENU : chaque lien pointe vers un fichier du même dossier -->
+  <nav>
+    <a href="accueil.html">Accueil</a>
+    <a href="decouverte.html">Découverte</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="laboratoire.html">Laboratoire</a>
+    <a href="salle-informatique.html" class="active" aria-current="page">Salle informatique</a>
+    <a href="boutique.html">Boutique</a>
+    <a href="aide.html">Aide</a>
+  </nav>
+
+  <!-- CONTENU : c'est la seule partie qui change d'une page à l'autre -->
+  <main>
+    <h2>Salle informatique</h2>
+    <p>Un espace équipé d'ordinateurs et d'internet pour vos recherches et vos travaux.</p>
+
+    <div class="grille">
+      <article class="bloc">
+        <h3>Équipements</h3>
+        <p>[Nombre de postes, logiciels, imprimante, wifi.]</p>
+      </article>
+      <article class="bloc">
+        <h3>Réservation</h3>
+        <p>[Comment réserver un poste.]</p>
+      </article>
+      <article class="bloc">
+        <h3>Règles d'utilisation</h3>
+        <p>[Durée maximale, respect du matériel, interdictions.]</p>
+      </article>
+    </div>
+
+    <h2 style="margin-top:2rem">Horaires</h2>
+    <table>
+      <tr><th>Jour</th><th>Horaires</th></tr>
+      <tr><td>Lundi au vendredi</td><td>[08h00 - 18h00]</td></tr>
+      <tr><td>Samedi</td><td>[09h00 - 13h00]</td></tr>
+    </table>
+  </main>
+
+  <footer class="pied">
+    <p>&copy; 2026 Université de Moundou. Projet académique.</p>
+  </footer>
+
+</body>
+</html>

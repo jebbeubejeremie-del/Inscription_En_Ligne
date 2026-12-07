@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aide | Université de Moundou</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE : identique sur toutes les pages -->
+  <header class="entete">
+    <h1>Université de Moundou</h1>
+    <p>Inscription en ligne</p>
+  </header>
+
+  <!-- MENU : chaque lien pointe vers un fichier du même dossier -->
+  <nav>
+    <a href="accueil.html">Accueil</a>
+    <a href="decouverte.html">Découverte</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="laboratoire.html">Laboratoire</a>
+    <a href="salle-informatique.html">Salle informatique</a>
+    <a href="boutique.html">Boutique</a>
+    <a href="aide.html" class="active" aria-current="page">Aide</a>
+  </nav>
+
+  <!-- CONTENU : c'est la seule partie qui change d'une page à l'autre -->
+  <main>
+    <h2>Aide et questions fréquentes</h2>
+    <p>Cliquez sur une question pour voir la réponse.</p>
+
+    <details>
+      <summary>Comment m'inscrire ?</summary>
+      <p>Allez sur la page Accueil, remplissez le formulaire (nom, email, mot de passe)
+         puis cliquez sur « S'inscrire ».</p>
+    </details>
+    <details>
+      <summary>J'ai oublié mon mot de passe. Que faire ?</summary>
+      <p>[Expliquez la procédure de récupération ou le contact du secrétariat.]</p>
+    </details>
+    <details>
+      <summary>Quels documents dois-je fournir ?</summary>
+      <p>[Liste des pièces à fournir : diplôme, acte de naissance, photos...]</p>
+    </details>
+    <details>
+      <summary>Comment contacter l'administration ?</summary>
+      <p>Email : [adresse@exemple.td] | Téléphone : [numéro] | Adresse : [campus, Moundou]</p>
+    </details>
+  </main>
+
+  <footer class="pied">
+    <p>&copy; 2026 Université de Moundou. Projet académique.</p>
+  </footer>
+
+</body>
+</html>
